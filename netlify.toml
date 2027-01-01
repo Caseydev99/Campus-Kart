@@ -1,0 +1,3 @@
+# Netlify publishes only the website folder, with no build step.
+[build]
+  publish = "public"
