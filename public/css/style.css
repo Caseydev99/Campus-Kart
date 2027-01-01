@@ -278,7 +278,12 @@ dialog h2 { padding-right: 44px; }
 footer { padding: 8px 16px 28px; text-align: center; font-size: .85rem; color: var(--grey); }
 
 @media (max-width: 899px) {
+  /* Netlify adds its badge bottom right, over our menu. Put it in the empty space beside the logo instead. */
+  #nl-badge-frame { inset: 6px 4px auto auto !important; transform: scale(.8); transform-origin: top right; }
   body:has(.page-chat) .search { display: none; } /* more room to read and type */
+}
+@media (max-width: 350px) {
+  #nl-badge-frame { transform: scale(.65); }
 }
 /* Tablets */
 @media (min-width: 600px) {

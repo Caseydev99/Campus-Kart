@@ -29,6 +29,7 @@ To start again from zero, stop the server and delete the `.campuskart-test-data`
 4. **Google login.** In [Google Cloud Console](https://console.cloud.google.com) create an OAuth client (type: Web application).
    Use the callback address Supabase shows under Authentication > Sign In / Providers > Google,
    then paste the client ID and secret there. Anyone with a Google account can then join.
+   Last, set `GOOGLE_LOGIN` to `true` in `public/js/config.js` to show the button.
 5. **Connect the site.** Put your project URL and publishable (anon) key in `public/js/config.js`. Never use the secret key.
 6. **Host it.** Upload the `public` folder to Netlify, Cloudflare Pages or Vercel. There is no build step. Do not upload `dev`.
 7. **Web address.** In Supabase > Authentication > URL Configuration, set your site address as the Site URL

@@ -1,12 +1,12 @@
 // Welcome, sign up, log in, forgot password, buy-or-sell question, seller setup and profile pages.
-import { CATEGORIES } from './config.js';
+import { CATEGORIES, GOOGLE_LOGIN } from './config.js';
 import { sb, state, go, $, html, icon, toast, ask, call, onSubmit, busy, money, locationInput, cleanPhone, uploadPhoto, deletePhotos, avatar, card, empty, loading, popup, photoUrl } from './lib.js';
 import { refreshMe } from './app.js';
 
 const here = () => location.origin + location.pathname; // where links in emails bring people back to
 
-const googleButton = html`<button type="button" class="btn light wide" data-google>Continue with Google</button>`;
-const wireGoogle = (el) => { $('[data-google]', el).onclick = (e) => busy(e.target, () =>
+const googleButton = GOOGLE_LOGIN && html`<button type="button" class="btn light wide" data-google>Continue with Google</button><p class="or">or use your email</p>`;
+const wireGoogle = (el) => { if (GOOGLE_LOGIN) $('[data-google]', el).onclick = (e) => busy(e.target, () =>
   ask(sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { prompt: 'select_account' } } }))); };
 const passwordField = (label, auto) => html`<label>${label}<input name="password" type="password" required ${auto === 'new-password' && html`minlength="8"`} autocomplete="${auto}"></label>`;
 const emailField = html`<label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>`;
@@ -26,7 +26,7 @@ export function welcome(el) {
 }
 
 export function signup(el) {
-  el.innerHTML = html`<section class="narrow"><h1>Join CampusKart</h1>${googleButton}<p class="or">or use your email</p>
+  el.innerHTML = html`<section class="narrow"><h1>Join CampusKart</h1>${googleButton}
     <form class="form"><label>Your name<input name="name" required minlength="2" maxlength="50" autocomplete="name"></label>
       ${emailField}${passwordField('Password (8 characters or more)', 'new-password')}
       <button class="btn wide">Sign Up</button></form>
@@ -50,7 +50,7 @@ function checkEmail(el, email) {
 }
 
 export function login(el) {
-  el.innerHTML = html`<section class="narrow"><h1>Log in</h1>${googleButton}<p class="or">or use your email</p>
+  el.innerHTML = html`<section class="narrow"><h1>Log in</h1>${googleButton}
     <form class="form">${emailField}${passwordField('Password', 'current-password')}<button class="btn wide">Log In</button></form>
     <p><a href="#/forgot">Forgot password?</a></p><p>New here? <a href="#/signup">Sign Up</a></p></section>`;
   wireGoogle(el);
