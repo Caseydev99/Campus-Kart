@@ -1,8 +1,8 @@
 // The only file you must edit before going live.
 // Supabase > Project Settings > API. This key is meant to be public; the rules in 1-setup.sql protect the data.
 // NEVER put the "service_role" or "secret" key here.
-export const SUPABASE_URL = 'PASTE-YOUR-PROJECT-URL-HERE';
-export const SUPABASE_KEY = 'PASTE-YOUR-PUBLISHABLE-KEY-HERE';
+export const SUPABASE_URL = 'https://hauwwxolhqrslguntfth.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_O-ukr-RZy52OERr3N78E2Q_uxK3RpCc';
 
 // Suggestions shown in location boxes. Students can also type their own. Add your hostels here.
 export const LOCATIONS = ['Miotso Campus', 'Mataheko Campus', 'Kumasi Campus', 'Off campus'];
