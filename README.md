@@ -10,7 +10,7 @@ You need [Node.js](https://nodejs.org) 22 or newer. In this folder, run:
     npm start
 
 Open http://localhost:4173. Nothing is really emailed: the "emails" appear in the terminal and at
-http://localhost:4173/dev/emails. Sign up with any made-up `@central.edu.gh` address.
+http://localhost:4173/dev/emails. Sign up with any made-up email address.
 Signing up as `admin@central.edu.gh` makes you an admin (only on your computer).
 To start again from zero, stop the server and delete the `.campuskart-test-data` folder in your user folder
 (`C:\Users\your-name`). It is kept there because OneDrive can damage a running database.
@@ -22,23 +22,21 @@ To start again from zero, stop the server and delete the `.campuskart-test-data`
 1. **Database.** Create a free project at [supabase.com](https://supabase.com). Open SQL Editor, paste all of
    `supabase/1-setup.sql` and run it once. For test items, also run `supabase/2-sample-data.sql`.
    Remove them any time with `supabase/3-delete-sample-data.sql`.
-2. **School email message.** Authentication > Hooks > add "Before User Created" > Postgres > choose `before_user_created`.
-   (Other emails are refused even without this step. The hook makes the message clear.)
-3. **Email settings.** Authentication > Sign In / Providers > Email: keep "Confirm email" ON, set minimum password length to 8.
-4. **Real email sending (needed).** Supabase's built-in email is only for testing and sends a few messages an hour.
+2. **Email settings.** Authentication > Sign In / Providers > Email: keep "Confirm email" ON, set minimum password length to 8.
+3. **Real email sending (needed).** Supabase's built-in email is only for testing and sends a few messages an hour.
    Under Authentication > Emails > SMTP Settings, connect an email service such as Brevo or Resend.
-   Then check with a real student address that messages arrive and do not land in spam.
-5. **Google login.** In [Google Cloud Console](https://console.cloud.google.com) create an OAuth client (type: Web application).
+   Then check with a real email address that messages arrive and do not land in spam.
+4. **Google login.** In [Google Cloud Console](https://console.cloud.google.com) create an OAuth client (type: Web application).
    Use the callback address Supabase shows under Authentication > Sign In / Providers > Google,
-   then paste the client ID and secret there. This only works if the school's emails are Google accounts.
-6. **Connect the site.** Put your project URL and publishable (anon) key in `public/js/config.js`. Never use the secret key.
-7. **Host it.** Upload the `public` folder to Netlify, Cloudflare Pages or Vercel. There is no build step. Do not upload `dev`.
-8. **Web address.** In Supabase > Authentication > URL Configuration, set your site address as the Site URL
+   then paste the client ID and secret there. Anyone with a Google account can then join.
+5. **Connect the site.** Put your project URL and publishable (anon) key in `public/js/config.js`. Never use the secret key.
+6. **Host it.** Upload the `public` folder to Netlify, Cloudflare Pages or Vercel. There is no build step. Do not upload `dev`.
+7. **Web address.** In Supabase > Authentication > URL Configuration, set your site address as the Site URL
    and add it to Redirect URLs. Without this, links in emails will not work.
-9. **Make yourself admin.** Sign up on the live site, then run this in SQL Editor with your own email:
+8. **Make yourself admin.** Sign up on the live site, then run this in SQL Editor with your own email:
 
        update public.profiles set is_admin = true
-       where id = (select id from auth.users where email = 'you@central.edu.gh');
+       where id = (select id from auth.users where email = 'you@example.com');
 
    The admin page is under Profile > Admin page.
 

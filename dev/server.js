@@ -45,8 +45,6 @@ async function email(u, kind, subject) {
 async function auth(path, url, body, uid) {
   const user = (mail) => one('select * from auth.users where email = lower($1)', [String(mail || '').trim()]);
   if (path === 'signup') {
-    const { r } = await one('select public.before_user_created($1::jsonb) r', [JSON.stringify({ user: { email: body.email } })]);
-    if (r.error) throw new HttpError(400, r.error.message);
     if (String(body.password).length < 8) throw new HttpError(422, 'Password should be at least 8 characters.', 'weak_password');
     const old = await user(body.email);
     if (old) return { ...publicUser(old), identities: [] }; // like Supabase: does not reveal that the account exists

@@ -25,14 +25,11 @@ before(async () => {
   item = await post(ama, 'Rice cooker');
 });
 
-test('only exact @central.edu.gh emails can have an account', async () => {
-  for (const bad of ['a@gmail.com', 'a@st.central.edu.gh', 'a@central.edu.gh.evil.com', 'a@b@central.edu.gh', 'a@centralxedu.gh', null])
-    await assert.rejects(db.query('insert into auth.users (email) values ($1)', [bad]), /school email/, String(bad));
-  await assert.rejects(db.query(`update auth.users set email = 'x@gmail.com' where id = $1`, [ama]), /school email/);
-  await assert.rejects(db.query(`update auth.users set email_change = 'x@gmail.com' where id = $1`, [ama]), /school email/);
-  const hook = (e) => db.query('select before_user_created($1::jsonb) r', [JSON.stringify({ user: { email: e } })]).then((r) => r.rows[0].r);
-  assert.match((await hook('a@gmail.com')).error.message, /school email/);
-  assert.deepEqual(await hook('Ama@Central.edu.gh'), {});
+test('any email can have an account, and each account gets a plain profile', async () => {
+  const id = (await db.query(`insert into auth.users (email) values ('someone@gmail.com') returning id`)).rows[0].id;
+  const p = (await db.query('select is_admin, is_seller, suspended from profiles where id = $1', [id])).rows[0];
+  assert.deepEqual(p, { is_admin: false, is_seller: false, suspended: false });
+  await db.query('delete from auth.users where id = $1', [id]);
 });
 
 test('visitors and unverified users see nothing and can post nothing', async () => {

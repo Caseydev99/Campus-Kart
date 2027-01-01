@@ -123,38 +123,7 @@ create table public.blocks (
   check (blocker_id <> blocked_id)
 );
 
--- ───────────────────────── 2. SCHOOL EMAIL RULE ─────────────────────────
-
-create function public.is_school_email(address text) returns boolean
-language sql immutable set search_path = ''
-as $$ select coalesce(lower(address) ~ '^[^@[:space:]]+@central\.edu\.gh$', false) $$;
-
--- Supabase calls this before creating ANY account (password or Google) and shows our message.
--- Turn it on in Authentication > Hooks > "Before User Created".
-create function public.before_user_created(event jsonb) returns jsonb
-language plpgsql set search_path = ''
-as $$
-begin
-  if public.is_school_email(event->'user'->>'email') then return '{}'::jsonb; end if;
-  return jsonb_build_object('error', jsonb_build_object(
-    'http_code', 400, 'message', 'Please use your school email (@central.edu.gh) to join.'));
-end $$;
-grant usage on schema public to supabase_auth_admin;
-grant execute on function public.before_user_created to supabase_auth_admin;
-
--- The lock behind the hook: even with the hook off, no other email can be saved or changed to.
-create function public.enforce_school_email() returns trigger
-language plpgsql security definer set search_path = ''
-as $$
-begin
-  if not public.is_school_email(new.email)
-     or (coalesce(new.email_change, '') <> '' and not public.is_school_email(new.email_change)) then
-    raise exception 'Please use your school email (@central.edu.gh) to join.';
-  end if;
-  return new;
-end $$;
-create trigger enforce_school_email before insert or update of email, email_change on auth.users
-  for each row execute function public.enforce_school_email();
+-- ───────────────────────── 2. NEW ACCOUNTS ─────────────────────────
 
 -- Each new account gets a profile automatically.
 create function public.create_profile() returns trigger
@@ -492,7 +461,6 @@ grant execute on function public.can_use, public.can_sell, public.is_admin, publ
   public.is_banned, public.search_items, public.record_view, public.my_items, public.seller_rating, public.start_chat,
   public.my_chats, public.unread_count, public.mark_read, public.mark_sold, public.leave_review, public.send_report,
   public.admin_users, public.set_suspended to authenticated;
-grant execute on function public.before_user_created, public.is_school_email to supabase_auth_admin;
 
 -- ───────────────────────── 7. PHOTO STORAGE ─────────────────────────
 

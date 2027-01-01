@@ -3,16 +3,13 @@ import { CATEGORIES } from './config.js';
 import { sb, state, go, $, html, icon, toast, ask, call, onSubmit, busy, money, locationInput, cleanPhone, uploadPhoto, deletePhotos, avatar, card, empty, loading, popup, photoUrl } from './lib.js';
 import { refreshMe } from './app.js';
 
-export const SCHOOL_ONLY = 'Please use your school email (@central.edu.gh) to join.';
-// Friendly early check. The real check is in the database (1-setup.sql, part 2).
-const isSchoolEmail = (e) => /^[^@\s]+@central\.edu\.gh$/i.test(e);
 const here = () => location.origin + location.pathname; // where links in emails bring people back to
 
 const googleButton = html`<button type="button" class="btn light wide" data-google>Continue with Google</button>`;
 const wireGoogle = (el) => { $('[data-google]', el).onclick = (e) => busy(e.target, () =>
-  ask(sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { hd: 'central.edu.gh', prompt: 'select_account' } } }))); };
+  ask(sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { prompt: 'select_account' } } }))); };
 const passwordField = (label, auto) => html`<label>${label}<input name="password" type="password" required ${auto === 'new-password' && html`minlength="8"`} autocomplete="${auto}"></label>`;
-const emailField = html`<label>School email<input name="email" type="email" required autocomplete="email" placeholder="you@central.edu.gh"></label>`;
+const emailField = html`<label>Email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>`;
 
 export function welcome(el) {
   el.innerHTML = html`<section class="welcome">
@@ -20,7 +17,7 @@ export function welcome(el) {
       <div class="bubble left"><p>Hi, is the rice cooker still available?</p><p class="mine">Yes. Library steps at 2pm?</p></div>
       <div class="phone"><div class="logo">Campus<span>Kart</span></div><div class="fake-search">${icon('search')}Search for a phone, a book…</div>
         <div class="cats">${CATEGORIES.map((c) => html`<div><span>${icon(c)}</span>${c}</div>`)}</div></div>
-      <div class="bubble right">${icon('shield')}<strong>Students only</strong><p>Everyone joins with a @central.edu.gh email.</p></div>
+      <div class="bubble right">${icon('shield')}<strong>Meet safely</strong><p>Choose a public place and check the item before you pay.</p></div>
     </div>
     <div class="pitch"><h1>Buy and sell with students on your campus.</h1>
       <div><p>Find it on CampusKart, meet on campus, check it, then pay by cash or MoMo.</p>
@@ -36,7 +33,6 @@ export function signup(el) {
     <p>By joining you agree to the <a href="#/rules">rules</a>. Already have an account? <a href="#/login">Log In</a></p></section>`;
   wireGoogle(el);
   onSubmit($('form', el), async (v) => {
-    if (!isSchoolEmail(v.email)) throw new Error(SCHOOL_ONLY);
     await ask(sb.auth.signUp({ email: v.email, password: v.password, options: { data: { full_name: v.name }, emailRedirectTo: here() } }));
     checkEmail(el, v.email);
   });
@@ -67,7 +63,7 @@ export function login(el) {
 }
 
 export function forgot(el) {
-  el.innerHTML = html`<section class="narrow"><h1>Forgot your password?</h1><p>Enter your school email and we will send you a link to set a new one.</p>
+  el.innerHTML = html`<section class="narrow"><h1>Forgot your password?</h1><p>Enter your email and we will send you a link to set a new one.</p>
     <form class="form">${emailField}<button class="btn wide">Send link</button></form></section>`;
   onSubmit($('form', el), async (v) => {
     await ask(sb.auth.resetPasswordForEmail(v.email, { redirectTo: here() }));
@@ -99,7 +95,7 @@ export function start(el) {
 // ── Seller setup, also used to edit the profile later ──
 const photoField = (p) => html`<label class="avatar-pick">${avatar(p)}<span>${p.avatar ? 'Change photo' : 'Add a profile photo'}</span><input type="file" name="photo" accept="image/*"></label>`;
 const sellerFields = (p) => html`
-  <label>Phone / WhatsApp number<input name="phone" type="tel" required value="${p.phone ? '0' + p.phone.slice(3) : ''}" placeholder="024 123 4567" autocomplete="tel"><small>Only logged-in students can see it.</small></label>
+  <label>Phone / WhatsApp number<input name="phone" type="tel" required value="${p.phone ? '0' + p.phone.slice(3) : ''}" placeholder="024 123 4567" autocomplete="tel"><small>Anyone with an account can see it.</small></label>
   <label>Campus location or hostel${locationInput(p.location || '')}</label>
   <label>What do you sell?<input name="sells" required minlength="2" maxlength="120" value="${p.sells || ''}" placeholder="Phone accessories, used books"></label>`;
 function wirePhoto(el) {

@@ -78,7 +78,7 @@ const MESSAGES = [
   [/email not confirmed/i, 'Please verify your email first. Open the link we sent you.'],
   [/failed to fetch|networkerror|load failed/i, 'No internet connection. Check your data or Wi-Fi and try again.'],
   [/rate limit|only request this after|too many/i, 'Too many tries. Please wait a few minutes and try again.'],
-  [/database error saving new user/i, 'Please use your school email (@central.edu.gh) to join.'],
+  [/database error saving new user/i, 'We could not create your account. Please try again.'],
   [/should be different from the old/i, 'Choose a password you have not used here before.'],
   [/row-level security/i, 'You cannot do that. The other person may have blocked you, or your account is limited.'],
   [/check constraint|violates|invalid input/i, 'Some details are not right. Please check the form and try again.'],
